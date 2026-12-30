@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iPAS AI應用規劃師考古題練習</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>iPAS AI應用規劃師考古題練習</h1>
+  <p id="bank-stats" class="muted">題庫載入中…</p>
+  <nav class="tabs" aria-label="模式">
+    <button data-mode="practice" class="tab active">練習模式</button>
+    <button data-mode="mock" class="tab">模擬考</button>
+    <button data-mode="wrong" class="tab">錯題清單 <span id="wrong-count"></span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- 練習模式 -->
+  <section id="view-practice">
+    <div class="controls">
+      <div class="seg" role="group" aria-label="級等">
+        <button data-level="初級" class="level-btn active">初級</button>
+        <button data-level="中級" class="level-btn">中級</button>
+      </div>
+      <label>科目 <select id="filter-subject"></select></label>
+      <label>來源 <select id="filter-source"></select></label>
+      <label>梯次 <select id="filter-batch"></select></label>
+      <label>順序
+        <select id="filter-order">
+          <option value="seq">依序</option>
+          <option value="random">隨機</option>
+        </select>
+      </label>
+      <button id="btn-reshuffle" type="button">重新洗牌</button>
+    </div>
+    <p id="practice-progress" class="muted"></p>
+    <article id="practice-card" class="card"></article>
+    <div class="nav-row">
+      <button id="btn-prev" type="button">上一題</button>
+      <button id="btn-next" type="button">下一題</button>
+    </div>
+  </section>
+
+  <!-- 模擬考 -->
+  <section id="view-mock" hidden>
+    <div class="card" id="mock-setup">
+      <h2>模擬考組卷</h2>
+      <p>初級：科目1＋科目2，每科 50 題、75 分鐘／科；平均 70 分且每科 ≥60 分合格。<br>
+         中級：科目1 必考＋科目2／科目3 擇一，每科 50 題、90 分鐘／科；兩科各 70 分合格。<br>
+         組卷自全題庫隨機抽題，排除與學習指引重疊的樣題（duplicate_of）。</p>
+      <div class="controls">
+        <label>級等
+          <select id="mock-level">
+            <option value="初級">初級</option>
+            <option value="中級">中級</option>
+          </select>
+        </label>
+        <label id="mock-elective-wrap" hidden>中級選考科目
+          <select id="mock-elective">
+            <option value="大數據處理分析與應用">科目2 大數據處理分析與應用</option>
+            <option value="機器學習技術與應用">科目3 機器學習技術與應用</option>
+          </select>
+        </label>
+        <button id="btn-start-mock" type="button" class="primary">開始模擬考</button>
+      </div>
+      <div id="mock-history"></div>
+    </div>
+    <div id="mock-exam" hidden>
+      <div class="mock-bar">
+        <span id="mock-timer">--:--</span>
+        <span id="mock-answered" class="muted"></span>
+        <button id="btn-submit-mock" type="button" class="primary">交卷</button>
+      </div>
+      <div id="mock-questions"></div>
+    </div>
+    <div id="mock-result" hidden></div>
+  </section>
+
+  <!-- 錯題清單 -->
+  <section id="view-wrong" hidden>
+    <div class="controls">
+      <button id="btn-practice-wrong" type="button" class="primary">重練錯題</button>
+      <button id="btn-clear-wrong" type="button">清空錯題清單</button>
+    </div>
+    <div id="wrong-list"></div>
+  </section>
+</main>
+
+<footer class="muted">
+  <p>試題著作權屬 iPAS／經濟部，僅供個人練習；每題附官方來源連結。官方入口：
+  <a href="https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources" target="_blank" rel="noopener">iPAS 學習資源</a>。
+  進度保存在本機瀏覽器 localStorage，不會上傳。</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

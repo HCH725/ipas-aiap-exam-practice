@@ -1,0 +1,44 @@
+name: Deploy site to GitHub Pages
+
+# 啟用方式（repo owner 操作一次）：Settings → Pages → Build and deployment →
+# Source 選 "GitHub Actions"。之後 push 到 main 即自動部署；亦可手動 workflow_dispatch。
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Copy question bank into site
+        run: |
+          mkdir -p site/data
+          cp data/questions-full.json site/data/questions-full.json
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

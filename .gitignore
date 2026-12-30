@@ -1,0 +1,21 @@
+# 原始官方 PDF 與擷取文字（不進版控；下載連結見 sources/official-links.md）
+*.pdf
+raw-*/
+work/
+
+# 建置中間檔
+__pycache__/
+*.pyc
+*.bak
+explain/
+*-all.json
+spotcheck.json
+near-dups.json
+err*.log
+*.log
+
+# 系統檔
+.DS_Store
+
+# 部署時由 workflow 複製進 site/ 的題庫副本（正本在 data/，不重複入庫）
+site/data/
