@@ -9,7 +9,7 @@
 - 把官方公開的歷屆公告試題、學習指引範例題、考試樣題，彙整成一份可直接載入練習工具的結構化題庫（`data/questions-full.json`），每題附官方答案、解析、出處與官方 PDF 連結。
 - 把練習空間的功能規格（練習模式、模擬考、錯題清單、篩選、進度持久化、手機響應式）寫成可重建的規格，避免空間遺失後無從復原。
 - 保存查證過程（官方資訊、題庫盤點、來源對帳、樣題尋回紀錄），讓後續維護者知道每一題的來源與缺口，不必重新考古。
-- 附自動檢查新考古題機制（`scripts/fetch_new_questions.py`＋[docs/auto-update.md](docs/auto-update.md)）：比對官方學習資源與已收錄清單，有新梯次試題時通知維護者，經人工／agent 驗證後才併入題庫，不全自動改寫正本。排程兩種：GitHub Actions 每月檢查（`.github/workflows/auto-update.yml`，已啟用，有新檔開 issue），以及維護者環境的每日輕量 poll hook（Muse／Hermes 端，出現新 PDF 才喚醒 agent 處理）。
+- 附自動檢查新考古題機制（`scripts/fetch_new_questions.py`＋[docs/auto-update.md](docs/auto-update.md)）：比對官方學習資源與已收錄清單，有新梯次試題時通知維護者，經人工／agent 驗證後才併入題庫，不全自動改寫正本。排程兩種：GitHub Actions 每月檢查（`.github/workflows/auto-update.yml`，已啟用，有新檔開 issue），以及維護者 Hermes 環境每週一 no_agent watcher（用官方 API、新檔才通知；Actions runner 連不到 API 時僅為備援）。
 
 ## 2. 證照背景（公開資訊）
 

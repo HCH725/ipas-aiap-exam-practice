@@ -45,18 +45,13 @@ python3 scripts/fetch_new_questions.py --check --json report.json --report repor
 
 注意：GitHub 排程只在預設分支生效、可能延遲執行；repo 長期無活動時排程可能被 GitHub 自動停用，維護者應偶爾確認 Actions 狀態。
 
-### (b) Muse Hook 每日監看（維護者本機 agent 環境）
+### (b) 維護者本機 watcher（Hermes 每週 cron；Muse Hook 為舊環境）
 
-維護者使用 Muse 個人助理時，已建立並啟用 hook「ipas-question-bank-watch」：
+目前維護者的 Hermes 環境已設每週一 09:35（Asia/Taipei）的 no_agent cron：呼叫 `fetch_new_questions.py`（含下載新歷屆 PDF 至 `work/new-questions/`），有新檔才輸出通知、無新檔靜默；連續失敗 3 次才警示。watcher 腳本與 cron 設定不隨 repo 發布；其他維護者可用相同邏輯在自己的排程／監看工具重建。
 
-- **每日輕量 poll** 官方學習資源頁 https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources 的 PDF 連結清單（baseline 26 份，與題庫 `source_url` 對應的官方來源檔一致；勘誤表 2 份不在頁面清單內，由合併流程另行查核）；
-- poll 本身是輕量腳本檢查，**不喚醒 agent、不消耗 agent 額度**；無變化時保持 silent；
-- 只有出現 baseline 之外的新 PDF 時才喚醒 agent，由 agent 依第 3 節流程下載、解析、驗證、合併，並同步更新練習空間與本 repo；
-- dry-run 與 live run 皆已驗證 silent 行為正確（無新檔不打擾）。
+早期 Muse 個人助理環境曾建立 hook「ipas-question-bank-watch」（每日 poll 學習資源頁 PDF 清單、出現 baseline 外新 PDF 才喚醒 agent），該環境已不在目前維護路徑上，保留說明供重建參考：每日 poll 官方學習資源頁 https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources 的 PDF 連結清單（baseline 26 份；勘誤表 2 份不在頁面清單內，由合併流程另行查核），輕量腳本檢查、不喚醒 agent、無變化 silent，出現新 PDF 才喚醒 agent 依第 3 節流程處理。
 
-Hook 定義屬於維護者的 Muse 環境設定，不隨 repo 發布；其他維護者可改用 (a) GitHub Actions，或以相同邏輯（每日 poll 官方頁 PDF 清單、與 baseline 比對、新檔才通知）在自己的排程／監看工具重建。兩種方式可並行，(a) 保證 repo 本身有公開的檢查紀錄，(b) 讓維護者第一時間收到並處理新題。
-
-目前維護者的 Hermes 環境另設每週一 09:35 的 no_agent cron：呼叫 `fetch_new_questions.py`（含下載新歷屆 PDF 至 `work/new-questions/`），有新檔才輸出通知、無新檔靜默；連續失敗 3 次才警示。
+(a) 與 (b) 可並行：(a) 讓 repo 有公開檢查紀錄；(b) 是主要通知路徑。注意 (a) 的 GitHub-hosted runner 目前連不到 `www.ipas.org.tw` API（`Network is unreachable`），會退回學習資源頁備援（清單不完整），因此 API 檢查以 (b) 的本機 watcher 為準。
 
 ## 3. 新題進來後的合併流程（人工／agent 驗證，不可跳步）
 
