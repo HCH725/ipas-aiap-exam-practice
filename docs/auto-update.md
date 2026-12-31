@@ -56,6 +56,8 @@ python3 scripts/fetch_new_questions.py --check --json report.json --report repor
 
 Hook 定義屬於維護者的 Muse 環境設定，不隨 repo 發布；其他維護者可改用 (a) GitHub Actions，或以相同邏輯（每日 poll 官方頁 PDF 清單、與 baseline 比對、新檔才通知）在自己的排程／監看工具重建。兩種方式可並行，(a) 保證 repo 本身有公開的檢查紀錄，(b) 讓維護者第一時間收到並處理新題。
 
+目前維護者的 Hermes 環境另設每週一 09:35 的 no_agent cron：呼叫 `fetch_new_questions.py`（含下載新歷屆 PDF 至 `work/new-questions/`），有新檔才輸出通知、無新檔靜默；連續失敗 3 次才警示。
+
 ## 3. 新題進來後的合併流程（人工／agent 驗證，不可跳步）
 
 1. **確認與下載**：到官方學習資源頁人工確認新梯次試題已公告，記錄檔名與官方直連；PDF 下載至 `work/` 對應 `raw-*/` 目錄（或用腳本下載至 `work/new-questions/` 後歸位），不進版控。
