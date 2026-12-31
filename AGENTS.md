@@ -2,13 +2,13 @@
 
 本 repo 收藏 iPAS AI 應用規劃師（AIAP）初級／中級考古題練習空間的規格、題庫資料、查證文件與解析腳本，並附可部署的最小靜態網站。原練習空間程式碼無法匯出，本 repo 是「規格＋資料＋腳本」收藏，憑此可重建等同功能的練習工具。
 
-動手前先讀：[README.md](README.md)（規格與資料模型）、[DEPLOYMENT.md](DEPLOYMENT.md)（部署步驟與資料契約）。
+動手前先讀：[README.md](README.md)（規格與資料模型）、[DEPLOYMENT.md](DEPLOYMENT.md)（部署步驟與資料契約）、[docs/auto-update.md](docs/auto-update.md)（自動檢查新考古題機制）。本 repo 為長期維護專案，不綁定特定年度梯次；報名期程一律指向官方（https://www.ipas.org.tw 、報名 https://ipd.nat.gov.tw/ipas/certification/AIAP/exam-registration 、最新消息 https://ipd.nat.gov.tw/ipas/certification/AIAP/news ），不要把逐年期程表寫回文件。
 
 ## Repo 地圖
 
 | 路徑 | 用途 |
 |---|---|
-| `README.md` | 專案目的、梯次背景、題庫對帳表、空間功能規格、資料模型、重建步驟、已知缺口、著作權聲明 |
+| `README.md` | 專案目的、證照背景、題庫對帳表、空間功能規格、資料模型、重建步驟、已知缺口、著作權聲明 |
 | `AGENTS.md` | 本檔：地圖、守則、更新流程 |
 | `DEPLOYMENT.md` | 部署到網站的完整步驟（GitHub Pages 為主，含資料契約與驗收清單） |
 | `data/questions-full.json` | **題庫正本**：1,244 題（初級 639、中級 605），所有前端與統計以此為準 |
@@ -17,6 +17,9 @@
 | `sources/official-links.md` | 官方 PDF 下載連結清單（28 份：歷屆 19＋指引 5＋樣題 2＋勘誤表 2） |
 | `site/` | 可直接部署的最小靜態網站（`index.html`／`style.css`／`app.js`，vanilla，無 build step） |
 | `docs/pages-workflow.yml` | GitHub Pages 部署 workflow 範本（啟用時複製到 `.github/workflows/pages.yml`；push main 觸發，部署時複製題庫進 `site/data/`） |
+| `docs/auto-update.md` | 自動檢查新考古題機制說明（檢查來源、比對、合併驗證流程；排程：Actions 每月檢查範本＋維護者 Muse Hook「ipas-question-bank-watch」每日 poll 官方頁、新 PDF 才喚醒 agent） |
+| `docs/auto-update-workflow.yml` | GitHub Actions 每月檢查新題 workflow 範本（啟用時複製到 `.github/workflows/auto-update.yml`；只檢查與開 issue，不改題庫正本） |
+| `scripts/fetch_new_questions.py` | 官方新試題檢查／下載腳本（`--check` 只檢查不下載；新檔下載至 `work/`） |
 | `.gitignore` | 排除官方 PDF、`raw-*/`、`work/`、中間檔與 `site/data/` 題庫副本 |
 
 ## 正本與原則
@@ -37,14 +40,14 @@
 
 ## 更新題庫流程（新梯次併入）
 
-1. **查官方公告**：到 iPAS 學習資源頁（https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources ）確認新梯次公告試題已釋出，記錄檔名與官方直連；同步更新 `sources/official-links.md`。
+1. **查官方公告**：先跑 `python3 scripts/fetch_new_questions.py --check` 自動比對官方學習資源與已收錄清單（機制見 [docs/auto-update.md](docs/auto-update.md)）；有新梯次時再到 iPAS 學習資源頁（https://ipd.nat.gov.tw/ipas/certification/AIAP/learning-resources ）人工確認，記錄檔名與官方直連；同步更新 `sources/official-links.md`。自動檢查只負責發現新檔，**不得全自動寫入題庫正本**，合併前必須完成下列答案驗證與題數對帳。
 2. **下載到工作目錄**：PDF 放 `work/` 對應 `raw-*/` 目錄（不進版控），並在該目錄 `meta.json` 記錄檔名與 URL。
 3. **解析**：初級歷屆用 `scripts/parse_beginner.py`＋`scripts/build_beginner.py`；指引範例用 `scripts/parse_guides.py`；樣題用 `scripts/parse_samples.py` 並合併 `scripts/merge_samples_into_full.py`；中級歷屆依 `docs/intermediate-recon.md` 方法擷取。腳本路徑約定見各檔頭（`IPAS_WORKDIR` 或 repo 下 `work/`）。
 4. **答案對齊**：逐份核對題數（歷屆每份 50 題）、答案依官方答案欄；查有無官方勘誤／答案更正公告，有則套用並註記。
 5. **解析補齊**：新題逐題寫 `explanation`，不得留空；附圖題標 `has_image` 與 `image_note`（轉錄或指引回官方 PDF 頁碼題號）。
 6. **去重對帳**：與既有題庫題幹正規化比對，重疊者標 `duplicate_of` 保留；更新總數、初／中級與各來源小計、淨題幹數。
 7. **驗證**：`data/questions-full.json` 可解析；每題 `options` 恰 4 個、`answer_index` 0–3、`id` 唯一、`source_url` 為官方連結；抽查數題回官方 PDF 核對題幹／選項／答案。
-8. **同步文件**：更新 README 對帳表與已知缺口、`docs/inventory.md` 盤點、必要時 `docs/official-info.md` 梯次資訊；網站統計由題庫自動計算，不需改程式（篩選選項亦動態產生）。
+8. **同步文件**：更新 README 對帳表與已知缺口、`docs/inventory.md` 盤點與 `sources/official-links.md` 清單（新檔入清單後，自動檢查才不會重複通報）；網站統計由題庫自動計算，不需改程式（篩選選項亦動態產生）。
 9. **部署**：push 到 `main` 觸發 Pages workflow（若 owner 已啟用），依 DEPLOYMENT.md 第 5 節驗收清單逐項檢查。
 
 ## 部署入口
