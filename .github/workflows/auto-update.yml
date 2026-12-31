@@ -1,0 +1,59 @@
+# 每月檢查 iPAS 官方是否有新的 AIAP 歷屆試題；有新檔時開 issue 通知。
+# 只檢查與通知，不下載 PDF、不改題庫正本（合併流程見 docs/auto-update.md）。
+#
+# 啟用方式（repo owner 操作一次）：
+#   mkdir -p .github/workflows
+#   cp docs/auto-update-workflow.yml .github/workflows/auto-update.yml
+#   git add .github/workflows/auto-update.yml
+#   git commit -m "Enable monthly new-question check" && git push
+name: Check for new iPAS AIAP questions
+
+on:
+  schedule:
+    - cron: "0 1 1 * *" # 每月 1 日 UTC 01:00（台北時間 09:00）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: auto-update-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check official learning resources for new PDFs
+        id: check
+        run: |
+          python3 scripts/fetch_new_questions.py --check \
+            --json report.json --report report.md
+          echo "new_count=$(python3 -c "import json; print(len(json.load(open('report.json'))['new']))")" >> "$GITHUB_OUTPUT"
+
+      - name: Upload check report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-question-check-report
+          path: |
+            report.json
+            report.md
+          if-no-files-found: ignore
+
+      - name: Open or update issue when new files are found
+        if: steps.check.outputs.new_count != '0' && steps.check.outputs.new_count != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="官方釋出新試題檔案，待驗證合併"
+          existing=$(gh issue list --state open --search "in:title $title" \
+            --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file report.md
+          else
+            gh issue create --title "$title" --body-file report.md
+          fi

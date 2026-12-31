@@ -51,10 +51,13 @@ KNOWN_LIST = REPO_ROOT / "sources" / "official-links.md"
 
 
 def normalize_name(name: str) -> str:
-    """Strip timestamp suffix / whitespace so display & link names match."""
+    """Strip timestamp suffix / announcement-date tag / whitespace so display & link names match."""
     base = urllib.parse.unquote(name).strip()
     base = base.rsplit("/", 1)[-1]
     base = re.sub(r"_\d{14}(?=\.pdf$)", "", base, flags=re.I)
+    # Official 114-series files carry a "(當次試題公告114.11.20)" display tag that the
+    # timestamped storage URL lacks (it ends "...公告114_20251226000442.pdf").
+    base = re.sub(r"\(當次試題公告[^)]*?(?:\)|(?=\.pdf$))", "", base)
     base = re.sub(r"\s+", "", base)
     return base.lower()
 
@@ -97,19 +100,26 @@ def collect_api_entries(node, category=""):
     if isinstance(node, dict):
         url = node.get("url") or node.get("file") or node.get("href")
         name = node.get("name") or node.get("title") or ""
-        if isinstance(url, str) and url.lower().split("?")[0].endswith(".pdf"):
+        has_pdf_url = isinstance(url, str) and url.lower().split("?")[0].endswith(".pdf")
+        if has_pdf_url:
             entries.append({
                 "category": category or "unknown",
                 "name": name or urllib.parse.unquote(url.rsplit("/", 1)[-1]),
                 "url": absolutize(url),
             })
+        # A file object's `name` is a display label, not a link: don't turn it
+        # into a second entry (the 114-series names differ from their URL name).
+        consumed = {"url", "file", "href", "name", "title"} if has_pdf_url else ()
         for key, value in node.items():
+            if key in consumed:
+                continue
             entries.extend(collect_api_entries(value, key if key in
                                                ("pasts", "guides", "samples", "books") else category))
     elif isinstance(node, list):
         for item in node:
             entries.extend(collect_api_entries(item, category))
-    elif isinstance(node, str) and node.lower().split("?")[0].endswith(".pdf"):
+    elif (isinstance(node, str) and "/" in node
+          and node.lower().split("?")[0].endswith(".pdf")):
         entries.append({
             "category": category or "unknown",
             "name": urllib.parse.unquote(node.rsplit("/", 1)[-1]),

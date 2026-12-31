@@ -9,7 +9,7 @@
 - 把官方公開的歷屆公告試題、學習指引範例題、考試樣題，彙整成一份可直接載入練習工具的結構化題庫（`data/questions-full.json`），每題附官方答案、解析、出處與官方 PDF 連結。
 - 把練習空間的功能規格（練習模式、模擬考、錯題清單、篩選、進度持久化、手機響應式）寫成可重建的規格，避免空間遺失後無從復原。
 - 保存查證過程（官方資訊、題庫盤點、來源對帳、樣題尋回紀錄），讓後續維護者知道每一題的來源與缺口，不必重新考古。
-- 附自動檢查新考古題機制（`scripts/fetch_new_questions.py`＋[docs/auto-update.md](docs/auto-update.md)）：比對官方學習資源與已收錄清單，有新梯次試題時通知維護者，經人工／agent 驗證後才併入題庫，不全自動改寫正本。排程兩種：GitHub Actions 每月檢查範本（`docs/auto-update-workflow.yml`，owner 啟用後有新檔開 issue），以及維護者 Muse 環境的 Hook「ipas-question-bank-watch」每日輕量 poll 官方學習資源頁 PDF 清單（baseline 26 份、不吃 agent 額度、出現新 PDF 才喚醒 agent 處理）。
+- 附自動檢查新考古題機制（`scripts/fetch_new_questions.py`＋[docs/auto-update.md](docs/auto-update.md)）：比對官方學習資源與已收錄清單，有新梯次試題時通知維護者，經人工／agent 驗證後才併入題庫，不全自動改寫正本。排程兩種：GitHub Actions 每月檢查（`.github/workflows/auto-update.yml`，已啟用，有新檔開 issue），以及維護者環境的每日輕量 poll hook（Muse／Hermes 端，出現新 PDF 才喚醒 agent 處理）。
 
 ## 2. 證照背景（公開資訊）
 
@@ -156,9 +156,11 @@ iPAS AI 應用規劃師能力鑑定由經濟部產業發展署主辦、財團法
 │   └── questions-full.json    # 題庫正本（1,244 題）
 ├── docs/                      # 查證與建置過程文件（見第 9 節索引）
 ├── scripts/                   # 官方 PDF 解析與合併腳本（個人使用）
+├── scripts/tests/             # fetch_new_questions.py 檔名比對回歸測試
 ├── sources/
 │   └── official-links.md      # 官方 PDF 下載連結清單（28 份）
 ├── site/                      # 可直接部署的最小靜態網站（vanilla HTML/CSS/JS）
+├── .github/workflows/auto-update.yml # 每月檢查新考古題（已啟用；有新檔開 issue，不改題庫）
 ├── docs/pages-workflow.yml    # GitHub Pages 部署 workflow 範本（啟用時複製到 .github/workflows/）
 ├── docs/auto-update.md        # 自動檢查新考古題機制說明
 ├── docs/auto-update-workflow.yml # 每月檢查新題的 Actions workflow 範本
@@ -212,7 +214,7 @@ iPAS AI 應用規劃師能力鑑定由經濟部產業發展署主辦、財團法
 | `search-archive.md`／`search-clues.md`／`search-official-api.md` | 中級樣題尋回查證紀錄（Wayback 官方直連） |
 | `sources-beginner.md`／`sources-intermediate.md` | 初期題庫來源查證與可信度評估 |
 | `auto-update.md` | 自動檢查新考古題機制：檢查來源、比對方式、合併驗證流程與排程選項 |
-| `auto-update-workflow.yml` | GitHub Actions 每月檢查新題 workflow 範本（啟用時複製到 `.github/workflows/`） |
+| `auto-update-workflow.yml` | GitHub Actions 每月檢查新題 workflow 範本（已複製為 `.github/workflows/auto-update.yml` 並啟用） |
 
 ## 10. 著作權與使用聲明
 

@@ -18,7 +18,7 @@
 比對方式：
 
 - 已收錄清單以 [`sources/official-links.md`](../sources/official-links.md) 為準（目前 28 份：歷屆 19＋學習指引 5＋考試樣題 2＋勘誤表 2）。新檔完成合併後必須把官方直連補進該清單，下次檢查才不會重複通報。
-- 檔名正規化後比對：去除上傳時間戳後綴（`_YYYYMMDDHHMMSS`）與空白，使官方頁面顯示名與直連檔名能對齊。
+- 檔名正規化後比對：去除上傳時間戳後綴（`_YYYYMMDDHHMMSS`）、`(當次試題公告…日期…)` 標註與空白，使官方頁面顯示名與直連檔名能對齊；API 檔案物件中的 `name` 只當顯示名稱，不當下載連結（114 系列顯示名與 URL 檔名不同，若把 name 當 URL 會誤報新檔）。
 - 官方清單中不在已收錄清單內的檔案即為「新檔案」；其中 `pasts` 分類為新梯次歷屆試題，是主要關注對象，指引／樣題異動亦會列出。
 - 主要來源完整取得時，另外列出「已收錄但官方清單未出現」的檔案（可能下架），提醒人工確認，不自動刪除題庫內容。
 - **網路或解析失敗一律明確報錯並以離開碼 1 結束，絕不假裝「沒有新題」。**
@@ -35,17 +35,9 @@ python3 scripts/fetch_new_questions.py --check --json report.json --report repor
 
 ## 2. 排程方式（兩種，可並行）
 
-### (a) GitHub Actions 排程（repo 自帶，範本需 owner 啟用）
+### (a) GitHub Actions 排程（已啟用）
 
-範本：[`auto-update-workflow.yml`](auto-update-workflow.yml)。因推送 workflow 檔需要額外的 workflows 權限，範本先放在 `docs/`；啟用方式：
-
-```bash
-mkdir -p .github/workflows
-cp docs/auto-update-workflow.yml .github/workflows/auto-update.yml
-git add .github/workflows/auto-update.yml && git commit -m "Enable monthly new-question check" && git push
-```
-
-啟用後每月 1 日（UTC 01:00，台北時間 09:00）自動執行，也可在 Actions 分頁手動觸發。workflow 只做檢查：
+實際 workflow：[`.github/workflows/auto-update.yml`](../.github/workflows/auto-update.yml)（由範本 [`auto-update-workflow.yml`](auto-update-workflow.yml) 複製）。每月 1 日（UTC 01:00，台北時間 09:00）自動執行，也可在 Actions 分頁手動觸發。workflow 只做檢查：
 
 - 執行 `fetch_new_questions.py --check` 產出 JSON＋Markdown 報告並上傳為 artifact；
 - 發現新檔案時開（或更新既有）一張 issue 通知維護者，附報告內容；

@@ -18,7 +18,7 @@
 | `site/` | 可直接部署的最小靜態網站（`index.html`／`style.css`／`app.js`，vanilla，無 build step） |
 | `docs/pages-workflow.yml` | GitHub Pages 部署 workflow 範本（啟用時複製到 `.github/workflows/pages.yml`；push main 觸發，部署時複製題庫進 `site/data/`） |
 | `docs/auto-update.md` | 自動檢查新考古題機制說明（檢查來源、比對、合併驗證流程；排程：Actions 每月檢查範本＋維護者 Muse Hook「ipas-question-bank-watch」每日 poll 官方頁、新 PDF 才喚醒 agent） |
-| `docs/auto-update-workflow.yml` | GitHub Actions 每月檢查新題 workflow 範本（啟用時複製到 `.github/workflows/auto-update.yml`；只檢查與開 issue，不改題庫正本） |
+| `docs/auto-update-workflow.yml` | GitHub Actions 每月檢查新題 workflow 範本（已複製到 `.github/workflows/auto-update.yml` 並啟用；只檢查與開 issue，不改題庫正本） |
 | `scripts/fetch_new_questions.py` | 官方新試題檢查／下載腳本（`--check` 只檢查不下載；新檔下載至 `work/`） |
 | `.gitignore` | 排除官方 PDF、`raw-*/`、`work/`、中間檔與 `site/data/` 題庫副本 |
 
