@@ -2,6 +2,8 @@
 
 本文件說明如何把本 repo 的練習網站部署上線。**推薦路徑是 GitHub Pages 靜態部署**：題庫是靜態 JSON、練習進度存在瀏覽器 `localStorage`，不需要後端、不需要資料庫、不需要 build step。
 
+> **目前線上版本**：<https://links.vicchong1983.trade/works/ipas-aiap/>，由作品集站（`vicchong1983-links` 的 `works/ipas-aiap/`）部署；`site/` 已含作品集回連（頁首「Victor 名片」按鈕、頁尾作品集與名片連結）。
+
 先讀 [AGENTS.md](AGENTS.md) 了解 repo 地圖與不可做的事；題庫規格與資料模型見 [README.md](README.md)。
 
 ## 0. 部署物是什麼
